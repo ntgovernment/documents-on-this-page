@@ -1,0 +1,21 @@
+:root {
+    --clr-bg-shade: #F5F5F7;
+    --clr-link-default: #1F1F5F;
+    --clr-text-default: #1F1E27;
+    --clr-text-muted: #666774;
+    --clr-focus-focus: #88BC88;
+    --clr-border-strong-02: #102040;
+}
+
+/* Basic reset and font for the component */
+.document-summary {
+    font-family: Roboto, Arial, sans-serif;
+}
+
+.document__title:hover {
+    text-decoration: none !important;
+}
+
+.document__view-on-page:hover {
+    text-decoration: none !important;
+}

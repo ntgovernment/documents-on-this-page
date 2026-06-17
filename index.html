@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Scanner Demo</title>
+    
+    <!-- FontAwesome for the file icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="src/css/styles.css">
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        
+        h1 {
+            color: #102040;
+        }
+
+        .ntgc-content-main {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ntgc-content-main">
+        <h1>Welcome to the Policy Library</h1>
+        
+        <p>
+            The Department of Corporate and Digital Development (DCDD) customer charter is our commitment to how we will engage with our customers and clients to develop and deliver quality services and contemporary solutions.
+            Please read the <a href="/docs/customer-charter.pdf" id="doc1">Customer charter</a> (PDF 813.7 KB).
+        </p>
+
+        <p>
+            For assistance developing the action plan, use the <a href="/docs/guide-team-action-plan.docx" id="doc2">Guide to developing a team action plan</a> (DOCX 123.0 KB).
+        </p>
+        
+        <p>
+            The customer charter is supported by a staff behaviours framework.
+            You can find more information in the <a href="/docs/staff-behaviours-framework.pdf" id="doc3">Staff behaviours framework</a> (PDF 468.4 KB).
+        </p>
+
+        <p>
+            Team action plans must be completed by each branch.
+            Download the template here: <a href="/docs/team-action-plans.docx" id="doc4">Team action plans</a> (DOCX 60.1 KB).
+        </p>
+
+        <hr>
+
+        <h2 id="documents-on-this-page" style="color: #102040; font-size: 28px; margin-top: 40px; margin-bottom: 24px;">Documents on this page</h2>
+        <div class="document-summary" data-description-options="show-descriptions"></div>
+        
+        <div id="related-documents">
+            <!-- Everything below here will be ignored by the document scanner -->
+            <h3>Related Documents</h3>
+            <a href="/docs/other.pdf">Other document</a>
+        </div>
+    </div>
+
+    <script src="src/js/document-scanner.js"></script>
+</body>
+</html>
