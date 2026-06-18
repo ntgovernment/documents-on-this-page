@@ -1,48 +1,114 @@
 # Documents on this Page
 
-A vanilla JavaScript utility that automatically scans a webpage for document links and generates a clean, summarized list of available documents. It's designed to enhance user experience by aggregating files (PDFs, Word docs, Excel sheets, etc.) scattered throughout a page into a single, easy-to-read "Documents on this page" component.
+A lightweight vanilla JavaScript utility that scans page content for document links and renders a single "Documents on this page" summary list.
 
-## Features
+## What It Does
 
-- **Automated Scanning**: Scans a specific content area (`.ntgc-content-main`) for document links.
-- **Smart Extraction**: Intelligently extracts the document title, file type, file size, and surrounding description sentence from the link and its context.
-- **Auto-Styling**: Maps common file extensions (PDF, DOCX, XLSX, PPTX) to the appropriate FontAwesome icons.
-- **In-Page Navigation**: Includes a "View on page" feature that scrolls to the original location of the link and highlights it for the user.
-- **Configurable Boundary**: Stops scanning when it reaches a designated cut-off section (e.g., `#related-documents`).
-- **CSS Variable Driven**: Easily themeable using standard CSS variables for colors.
+- Scans links inside `.ntgc-content-main`.
+- Detects document links by URL pattern and/or link text.
+- Supports common document types: PDF, DOC, DOCX, XLS, XLSX, PPT, and PPTX.
+- Extracts title, file type, and file size.
+- Optionally includes a sentence-level description from the surrounding paragraph.
+- Renders a summary card list in `.document-summary` (or `#document-summary`).
+- Adds a "View on page" action that scrolls to and highlights the source link.
+- Stops processing links that appear at or after `#related-documents`.
 
-## File Structure
+## Project Structure
 
-- `index.html` - A test harness that mocks up content paragraphs with document links and sets up the container for the summary.
-- `src/js/document-scanner.js` - The core script containing `initDocumentScanner()` and all the parsing/rendering logic.
-- `src/css/styles.css` - Basic stylesheet defining the CSS variables (tokens) and layout adjustments needed by the component.
+- `index.html`: Demo/test harness with sample content and summary container.
+- `src/js/document-scanner.js`: Core scan, parse, render, and "view on page" logic.
+- `src/css/styles.css`: Theme tokens and small component-level hover styles.
 
-## Usage
+## Quick Start
 
-1. Include the `document-scanner.js` script on your page.
-2. Define your design tokens in CSS (e.g., `--clr-bg-shade`, `--clr-link-default`, etc.).
-3. Add a container element with the class `.document-summary` or ID `#document-summary` where you want the list to appear.
-4. The script will automatically run on `DOMContentLoaded` and populate the container.
+1. Include Font Awesome 6 (used for file-type icons).
+2. Add a summary container:
 
-## CSS Tokens
+```html
+<div class="document-summary" data-description-options="show-descriptions"></div>
+```
 
-The component relies on the following CSS custom properties for theming:
+3. Ensure your main content wrapper uses:
+
+```html
+<div class="ntgc-content-main">...</div>
+```
+
+4. Include the scanner script:
+
+```html
+<script src="src/js/document-scanner.js"></script>
+```
+
+The script auto-runs after `DOMContentLoaded` (or immediately if the DOM is already ready).
+
+## Container Options
+
+Use `data-description-options` on the summary container.
+
+- Include `show-descriptions` to show extracted descriptions.
+- Omit it to hide descriptions.
+- Token parsing is case-insensitive and accepts spaces or commas.
+
+Examples:
+
+```html
+<div class="document-summary" data-description-options="show-descriptions"></div>
+<div class="document-summary" data-description-options="compact,show-descriptions"></div>
+<div class="document-summary"></div>
+```
+
+## Detection and Extraction Rules
+
+- Link detection checks both:
+    - URL extension patterns such as `.pdf`, `.docx`, `.xlsx`, `.pptx`.
+    - Link text containing document keywords.
+- Title cleanup removes common trailing patterns like:
+    - `PDF (123 KB)`
+    - `DOCX | 1.2 MB`
+- File size/type are extracted from:
+    - `.ntgc-card__file-type` text in the format `363.1 kb | PDF` (preferred), or
+    - fallback parsing from link text.
+- Description extraction uses the sentence in the parent paragraph that matches the document title.
+
+## Cut-Off Boundary
+
+If `#related-documents` exists, links that appear at or after that section are ignored.
+
+## Highlight and Navigation Behavior
+
+- Clicking "View on page" smooth-scrolls to the original link (with a top offset).
+- The source link is temporarily highlighted.
+- Previous highlights are cleared before applying a new one.
+- Original link HTML/text-decoration are restored on blur to avoid permanent DOM changes.
+
+## Styling and Tokens
+
+The component uses CSS custom properties and includes fallback values in inline styles.
+
+Default tokens in `src/css/styles.css`:
 
 ```css
 :root {
-    --clr-bg-shade: #F5F5F7;
-    --clr-link-default: #1F1F5F;
-    --clr-text-default: #1F1E27;
+    --clr-bg-shade: #f5f5f7;
+    --clr-link-default: #1f1f5f;
+    --clr-text-default: #1f1e27;
     --clr-text-muted: #666774;
-    --clr-focus-focus: #88BC88;
+    --clr-focus-focus: #88bc88;
     --clr-border-strong-02: #102040;
 }
 ```
 
-## How It Works
+## Graceful Failure and Debugging
 
-1. The script initializes and queries `.ntgc-content-main` for all `<a>` tags.
-2. It filters out non-document links based on URL extensions and link text.
-3. For each valid document link, it extracts the relevant metadata (Title, Type, Size).
-4. It builds HTML strings for each document card.
-5. It injects the HTML markup into the `.document-summary` container and sets up event listeners for the "View on page" highlighting functionality.
+- If `.ntgc-content-main` is missing, the script logs a warning and exits safely.
+- If no documents are found, it logs a warning and exits safely.
+- If no summary container is found, it logs diagnostics and tries a last-resort injection near a documents heading.
+
+## Notes for Contributors
+
+- Keep this project vanilla (no framework/build step).
+- When adding a new document type, update both:
+    - extension detection regex, and
+    - the `iconMap` in `initDocumentScanner()`.
+- Be careful with title/size cleanup regex so valid titles are not stripped.
