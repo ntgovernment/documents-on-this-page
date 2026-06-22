@@ -50,6 +50,48 @@ function initDocumentScanner() {
     targetLink.addEventListener("blur", clearLinkHighlights, { once: true });
   }
 
+  function trackViewOnPageClick(viewLink, targetId, targetFound) {
+    const eventPayload = {
+      target_id: targetId,
+      target_found: targetFound,
+      link_text: (viewLink.textContent || "").trim(),
+      link_url: viewLink.getAttribute("href") || "",
+      page_location: window.location.href,
+    };
+
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "view_on_page_click", eventPayload);
+      return;
+    }
+
+    if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({
+        event: "view_on_page_click",
+        ...eventPayload,
+      });
+    }
+  }
+
+  function trackDocumentTitleClick(titleLink) {
+    const eventPayload = {
+      title_text: (titleLink.textContent || "").trim(),
+      link_url: titleLink.getAttribute("href") || "",
+      page_location: window.location.href,
+    };
+
+    if (typeof window.gtag === "function") {
+      window.gtag("event", "document_title_click", eventPayload);
+      return;
+    }
+
+    if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({
+        event: "document_title_click",
+        ...eventPayload,
+      });
+    }
+  }
+
   // Find all links in main content area (before related documents section)
   const contentMain = document.querySelector(".ntgc-content-main");
   const relatedDocsSection = document.getElementById("related-documents");
@@ -244,6 +286,12 @@ function initDocumentScanner() {
     if (!container.dataset.viewOnPageBound) {
       container.dataset.viewOnPageBound = "true";
       container.addEventListener("click", (event) => {
+        const titleLink = event.target.closest(".document__title");
+        if (titleLink && container.contains(titleLink)) {
+          trackDocumentTitleClick(titleLink);
+          return;
+        }
+
         const viewLink = event.target.closest(".document__view-on-page");
         if (!viewLink || !container.contains(viewLink)) {
           return;
@@ -256,6 +304,7 @@ function initDocumentScanner() {
         }
 
         const target = document.getElementById(targetId);
+        trackViewOnPageClick(viewLink, targetId, Boolean(target));
         if (!target) {
           return;
         }

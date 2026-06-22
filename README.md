@@ -25,8 +25,27 @@ A lightweight vanilla JavaScript utility that scans page content for document li
 2. Add a summary container:
 
 ```html
-<div class="document-summary" data-description-options="show-descriptions"></div>
+<div
+  class="document-summary"
+  data-description-options="show-descriptions"
+></div>
 ```
+
+### Run with npm dev server (live reload)
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Start the development server:
+
+```bash
+npm run dev
+```
+
+By default, Vite opens `index.html` and reloads when files change.
 
 3. Ensure your main content wrapper uses:
 
@@ -53,22 +72,28 @@ Use `data-description-options` on the summary container.
 Examples:
 
 ```html
-<div class="document-summary" data-description-options="show-descriptions"></div>
-<div class="document-summary" data-description-options="compact,show-descriptions"></div>
+<div
+  class="document-summary"
+  data-description-options="show-descriptions"
+></div>
+<div
+  class="document-summary"
+  data-description-options="compact,show-descriptions"
+></div>
 <div class="document-summary"></div>
 ```
 
 ## Detection and Extraction Rules
 
 - Link detection checks both:
-    - URL extension patterns such as `.pdf`, `.docx`, `.xlsx`, `.pptx`.
-    - Link text containing document keywords.
+  - URL extension patterns such as `.pdf`, `.docx`, `.xlsx`, `.pptx`.
+  - Link text containing document keywords.
 - Title cleanup removes common trailing patterns like:
-    - `PDF (123 KB)`
-    - `DOCX | 1.2 MB`
+  - `PDF (123 KB)`
+  - `DOCX | 1.2 MB`
 - File size/type are extracted from:
-    - `.ntgc-card__file-type` text in the format `363.1 kb | PDF` (preferred), or
-    - fallback parsing from link text.
+  - `.ntgc-card__file-type` text in the format `363.1 kb | PDF` (preferred), or
+  - fallback parsing from link text.
 - Description extraction uses the sentence in the parent paragraph that matches the document title.
 
 ## Cut-Off Boundary
@@ -82,6 +107,38 @@ If `#related-documents` exists, links that appear at or after that section are i
 - Previous highlights are cleared before applying a new one.
 - Original link HTML/text-decoration are restored on blur to avoid permanent DOM changes.
 
+## Analytics Tracking
+
+The scanner tracks click interactions for both summary link types:
+
+- `.document__title` emits `document_title_click`.
+- `.document__view-on-page` emits `view_on_page_click`.
+
+Tracking is sent using this order:
+
+1. `window.gtag("event", ...)` when available.
+2. Fallback to `window.dataLayer.push(...)` when `gtag` is not available.
+
+`document_title_click` payload:
+
+- `title_text`
+- `link_url`
+- `page_location`
+
+`view_on_page_click` payload:
+
+- `target_id`
+- `target_found`
+- `link_text`
+- `link_url`
+- `page_location`
+
+Notes:
+
+- View-on-page tracking fires after the `data-target-id` is resolved.
+- `target_found` indicates whether the referenced source anchor exists on the page.
+- These events are custom interaction events and are separate from GA4 enhanced-measurement `file_download` events.
+
 ## Styling and Tokens
 
 The component uses CSS custom properties and includes fallback values in inline styles.
@@ -90,12 +147,12 @@ Default tokens in `src/css/styles.css`:
 
 ```css
 :root {
-    --clr-bg-shade: #f5f5f7;
-    --clr-link-default: #1f1f5f;
-    --clr-text-default: #1f1e27;
-    --clr-text-muted: #666774;
-    --clr-focus-focus: #88bc88;
-    --clr-border-strong-02: #102040;
+  --clr-bg-shade: #f5f5f7;
+  --clr-link-default: #1f1f5f;
+  --clr-text-default: #1f1e27;
+  --clr-text-muted: #666774;
+  --clr-focus-focus: #88bc88;
+  --clr-border-strong-02: #102040;
 }
 ```
 
@@ -109,6 +166,6 @@ Default tokens in `src/css/styles.css`:
 
 - Keep this project vanilla (no framework/build step).
 - When adding a new document type, update both:
-    - extension detection regex, and
-    - the `iconMap` in `initDocumentScanner()`.
+  - extension detection regex, and
+  - the `iconMap` in `initDocumentScanner()`.
 - Be careful with title/size cleanup regex so valid titles are not stripped.
