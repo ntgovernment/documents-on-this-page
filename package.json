@@ -1,0 +1,11 @@
+{
+  "name": "documents-on-this-page",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}
