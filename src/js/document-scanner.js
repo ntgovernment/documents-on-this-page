@@ -92,6 +92,18 @@ function initDocumentScanner() {
     }
   }
 
+  function extractAssetIdFromHref(href) {
+    if (!href) {
+      return "";
+    }
+
+    // Matches /__data/assets/{type}/{sequence}/{assetId}/{filename}
+    const assetMatch = href.match(
+      /\/__data\/assets\/[^/]+\/[^/]+\/(\d+)(?:\/|$|[?#])/i,
+    );
+    return assetMatch ? assetMatch[1] : "";
+  }
+
   // Find all links in main content area (before related documents section)
   const contentMain = document.querySelector(".ntgc-content-main");
   const relatedDocsSection = document.getElementById("related-documents");
@@ -204,8 +216,12 @@ function initDocumentScanner() {
 
     // Format file info (use fileType extracted from card span if available)
     const fileInfo = fileSize ? `${fileType} | ${fileSize}` : fileType;
+    const assetId = extractAssetIdFromHref(href);
     const sourceAnchorId =
-      link.id || `document-summary-source-${documents.length + 1}`;
+      link.id ||
+      (assetId
+        ? `document-summary-source-${assetId}`
+        : `document-summary-source-${documents.length + 1}`);
     if (!link.id) {
       link.id = sourceAnchorId;
     }

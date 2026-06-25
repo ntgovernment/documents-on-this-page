@@ -96,6 +96,23 @@ Examples:
   - fallback parsing from link text.
 - Description extraction uses the sentence in the parent paragraph that matches the document title.
 
+## Source Anchor ID Rules
+
+The scanner assigns an anchor ID to each detected source document link so `View on page` can target the original link.
+
+- If the source link already has an `id`, that existing `id` is preserved.
+- If no `id` exists and the URL matches the NTG assets pattern `/__data/assets/{type}/{sequence}/{assetId}/{filename}`,
+  the scanner uses `document-summary-source-{assetId}`.
+- If no `id` exists and no asset ID can be extracted, the scanner falls back to `document-summary-source-{n}`.
+
+Example:
+
+`https://internal.nt.gov.au/__data/assets/pdf_file/0003/459804/dcdd-customer-charter.pdf`
+
+becomes:
+
+`document-summary-source-459804`
+
 ## Cut-Off Boundary
 
 If `#related-documents` exists, links that appear at or after that section are ignored.
@@ -137,6 +154,7 @@ Notes:
 
 - View-on-page tracking fires after the `data-target-id` is resolved.
 - `target_found` indicates whether the referenced source anchor exists on the page.
+- `target_id` reflects the source anchor ID rule above (existing link `id`, asset-based ID, or sequential fallback).
 - These events are custom interaction events and are separate from GA4 enhanced-measurement `file_download` events.
 
 ## Styling and Tokens
